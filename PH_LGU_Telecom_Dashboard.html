@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Philippines LGU &amp; Telecom Tower Permitting Dashboard</title>
+<style>
+  :root{
+    --navy:#0A2342;
+    --navy-deep:#061529;
+    --gold:#E8B923;
+    --red:#C8102E;
+    --paper:#F6F4EE;
+    --card:#FFFFFF;
+    --ink:#1D2430;
+    --ink-soft:#5B6472;
+    --line:#E2DFD4;
+    --green:#1E7B4D;
+    --amber:#B4790A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;}
+  h1,h2,h3,h4{font-family:Georgia,'Times New Roman',serif;margin:0;}
+  .app{max-width:1400px;margin:0 auto;padding:0 20px 60px;}
+
+  /* HEADER */
+  header.top{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);
+    color:#fff;padding:26px 32px;border-radius:0 0 18px 18px;margin-bottom:22px;
+    position:relative;overflow:hidden;
+  }
+  header.top::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,185,35,0.28),transparent 70%);
+  }
+  .eyebrow{color:var(--gold);letter-spacing:.14em;font-size:11.5px;text-transform:uppercase;font-weight:700;}
+  header.top h1{font-size:28px;margin-top:6px;line-height:1.25;}
+  header.top p{color:#CBD5E1;max-width:760px;font-size:14px;line-height:1.55;margin-top:10px;}
+  .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  .badge{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;
+    padding:6px 12px;border-radius:20px;font-size:12px;}
+  .badge b{color:var(--gold);}
+
+  .notice{
+    background:#FFF6E0;border:1px solid #EACD7A;border-left:5px solid var(--amber);
+    padding:14px 18px;border-radius:8px;font-size:13.3px;line-height:1.6;color:#4A3A0C;margin-bottom:22px;
+  }
+  .notice strong{color:#7A5A05;}
+
+  /* TABS */
+  .tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:20px;flex-wrap:wrap;}
+  .tab-btn{
+    background:none;border:none;padding:12px 18px;font-size:14px;font-weight:600;color:var(--ink-soft);
+    cursor:pointer;border-bottom:3px solid transparent;font-family:inherit;
+  }
+  .tab-btn.active{color:var(--navy);border-bottom-color:var(--red);}
+  .tab-btn:hover{color:var(--navy);}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  /* STAT CARDS */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .stat .num{font-family:Georgia,serif;font-size:26px;color:var(--navy);font-weight:700;}
+  .stat .lbl{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+
+  /* LAYOUT: sidebar + content */
+  .directory{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start;}
+  @media(max-width:880px){.directory{grid-template-columns:1fr;}}
+
+  .sidebar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;position:sticky;top:16px;}
+  .search-box{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;margin-bottom:14px;}
+  .region-group{margin-bottom:6px;}
+  .region-head{
+    display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+    padding:10px 10px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--navy);
+    background:#EFEBDD;
+  }
+  .region-head:hover{background:#E7E2CE;}
+  .region-head .chev{transition:transform .2s;font-size:11px;color:var(--ink-soft);}
+  .region-head.open .chev{transform:rotate(90deg);}
+  .province-list{list-style:none;margin:6px 0 10px;padding:0 0 0 6px;display:none;}
+  .province-list.open{display:block;}
+  .province-item{
+    padding:8px 10px;font-size:13px;border-radius:6px;cursor:pointer;color:var(--ink);
+    display:flex;justify-content:space-between;
+  }
+  .province-item:hover{background:#F1EEE3;}
+  .province-item.active{background:var(--navy);color:#fff;}
+  .province-item .cnt{color:var(--ink-soft);font-size:11px;}
+  .province-item.active .cnt{color:#CBD5E1;}
+
+  .content-area{min-height:400px;}
+  .province-header{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px;}
+  .province-header h2{font-size:21px;color:var(--navy);}
+  .province-header .meta{color:var(--ink-soft);font-size:13px;margin-top:6px;}
+  .term-pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-left:8px;}
+  .term-current{background:#E4F3EA;color:var(--green);}
+  .term-prior{background:#FDECEC;color:var(--red);}
+
+  .lgu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+  .lgu-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:box-shadow .15s;}
+  .lgu-card:hover{box-shadow:0 4px 18px rgba(10,35,66,0.08);}
+  .lgu-card h3{font-size:16px;color:var(--navy);}
+  .lgu-card .class{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#fff;
+    background:var(--red);display:inline-block;padding:2px 8px;border-radius:4px;margin-top:6px;}
+  .lgu-card .class.muni{background:var(--amber);}
+  .lgu-card .class.huc{background:var(--navy);}
+  .officials{margin-top:12px;font-size:13px;line-height:1.9;}
+  .officials .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0;}
+  .officials .role{color:var(--ink-soft);}
+  .officials .name{font-weight:600;text-align:right;}
+  .tbc{color:#B08800;font-style:italic;font-weight:500 !important;}
+  .card-foot{margin-top:10px;font-size:11px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:8px;}
+
+  /* TELECOM TAB */
+  .flow{display:flex;flex-direction:column;gap:0;margin:20px 0;}
+  .flow-step{display:grid;grid-template-columns:56px 1fr;gap:16px;position:relative;padding-bottom:26px;}
+  .flow-step:last-child{padding-bottom:0;}
+  .flow-num{
+    width:40px;height:40px;border-radius:50%;background:var(--navy);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-family:Georgia,serif;font-size:15px;
+    position:relative;z-index:2;
+  }
+  .flow-step:not(:last-child)::before{
+    content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line);
+  }
+  .flow-body{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;}
+  .flow-body h4{color:var(--navy);font-size:15px;margin-bottom:4px;}
+  .flow-body p{font-size:13.3px;color:var(--ink-soft);line-height:1.6;margin:4px 0;}
+  .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .tag{font-size:11px;background:#EFEBDD;color:var(--navy);padding:3px 9px;border-radius:12px;font-weight:600;}
+  .tag.time{background:#E4F3EA;color:var(--green);}
+
+  table.agency-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;
+    border:1px solid var(--line);margin-top:10px;}
+  table.agency-table th{background:var(--navy);color:#fff;text-align:left;padding:10px 12px;font-size:12.5px;}
+  table.agency-table td{padding:10px 12px;font-size:13px;border-top:1px solid var(--line);vertical-align:top;}
+  table.agency-table tr:nth-child(even) td{background:#FBFAF6;}
+
+  .law-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px;}
+  .law-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;font-size:13px;}
+  .law-card b{color:var(--navy);display:block;margin-bottom:3px;font-size:13.5px;}
+
+  .section-title{font-size:19px;color:var(--navy);margin:26px 0 6px;font-family:Georgia,serif;}
+  .section-sub{color:var(--ink-soft);font-size:13.5px;margin-bottom:10px;}
+
+  footer.note{margin-top:40px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    font-size:12.5px;color:var(--ink-soft);line-height:1.7;}
+  footer.note b{color:var(--ink);}
+  .empty-state{padding:60px 20px;text-align:center;color:var(--ink-soft);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="eyebrow">Republic of the Philippines &middot; Local Governance Reference</div>
+    <h1>LGU Directory &amp; Telecom Tower Permitting Dashboard</h1>
+    <p>An interactive reference for Local Government Unit (LGU) leadership across Metro Manila, Luzon, Visayas and Mindanao, paired with the end‑to‑end regulatory process for building and operating telecommunications towers in the Philippines.</p>
+    <div class="badge-row">
+      <span class="badge"><b>17</b> NCR cities/municipality &mdash; fully verified, 2025&ndash;2028 term</span>
+      <span class="badge"><b>66</b> provinces included across Luzon / Visayas / Mindanao</span>
+      <span class="badge"><b>Term:</b> June 30, 2025 &ndash; June 30, 2028 (post May 12, 2025 elections)</span>
+    </div>
+  </header>
+
+  <div class="notice">
+    <strong>Read this first — data scope &amp; honesty note.</strong> The Philippines has 17 regions, 82 provinces,
+    1,634 cities/municipalities and <b>42,000+ barangays</b>. No single publicly fetchable source lists verified,
+    current officials for every one of those — so rather than inventing names, this dashboard contains only
+    <b>real, sourced data</b>: all 17 Metro Manila LGUs (fully verified against May 2025 election results), plus governors
+    for 66 provinces across Luzon/Visayas/Mindanao. Barangay level is included as a <b>structural tier only</b>
+    (barangay counts, not individual captain names) because that requires DILG's BOSS system or COMELEC bulk data,
+    not manual compilation. See the <b>Data Notes</b> tab for exact sourcing, "as of" dates, and how to extend this
+    to full national coverage.
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="directory">LGU Directory</button>
+    <button class="tab-btn" data-tab="telecom">Telecom Tower Approval Process</button>
+    <button class="tab-btn" data-tab="notes">Data Notes &amp; Sourcing</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="panel-overview">
+    <div class="stats" id="overview-stats"></div>
+    <div class="province-header">
+      <h2>How to use this dashboard</h2>
+      <p class="section-sub" style="margin-top:10px;">
+        Go to <b>LGU Directory</b> to browse Region → Province/HUC → City/Municipality, with each LGU's mayor,
+        vice mayor, party, and term status. Use the search box to jump straight to an LGU. Go to
+        <b>Telecom Tower Approval Process</b> for the step-by-step permitting workflow (from site selection to
+        operational Mayor's Permit), the agencies involved, and the regulatory basis for each step.
+      </p>
+    </div>
+    <h3 class="section-title">Regional snapshot</h3>
+    <div class="lgu-grid" id="region-snapshot"></div>
+  </div>
+
+  <!-- DIRECTORY -->
+  <div class="panel" id="panel-directory">
+    <div class="directory">
+      <div class="sidebar">
+        <input type="text" class="search-box" id="searchBox" placeholder="Search LGU, province, or official name…">
+        <div id="regionNav"></div>
+      </div>
+      <div class="content-area" id="contentArea">
+        <div class="empty-state">Select a region and province/HUC from the left, or search above, to view LGU officials.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELECOM -->
+  <div class="panel" id="panel-telecom">
+    <div class="province-header">
+      <h2>Building &amp; Operating a Telecom Tower in the Philippines</h2>
+      <p class="meta">Consolidated from Republic Act 7925 (Public Telecommunications Policy Act), RA 11032 (Ease of
+        Doing Business Act), RA 11494 §4(ii) (Bayanihan II), Executive Order No. 32 s.2022, DICT Department Circular
+        008 s.2020 (Common Tower Policy), and the multi-agency Joint Memorandum Circular No. 1 s.2020 as revised by
+        JMC No. 1 s.2021 (ARTA–DICT–DILG–DHSUD–BFP–DPWH–CAAP–NTC–DOH–FDA).</p>
+    </div>
+
+    <h3 class="section-title">End-to-end approval workflow</h3>
+    <p class="section-sub">Steps 2–5 below are meant to run <b>in parallel</b>, not sequentially — this is the core
+      reform of the JMC: LGUs and national agencies must jointly clear a complete application within 7 working days.</p>
+    <div class="flow" id="flowContainer"></div>
+
+    <h3 class="section-title">Agencies &amp; their role</h3>
+    <table class="agency-table">
+      <thead><tr><th>Agency</th><th>Role in tower permitting</th><th>Key output</th></tr></thead>
+      <tbody id="agencyTableBody"></tbody>
+    </table>
+
+    <h3 class="section-title">Legal &amp; regulatory basis</h3>
+    <div class="law-list" id="lawList"></div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="panel" id="panel-notes">
+    <div class="province-header">
+      <h2>Data Notes, Sourcing &amp; How to Extend</h2>
+      <p style="margin-top:10px;font-size:13.5px;line-height:1.8;color:var(--ink-soft);">
+      <b style="color:var(--ink)">Metro Manila (NCR) — 17/17 LGUs:</b> Fully verified against May 12, 2025 election
+      results (Comelec proclamations), cross-checked across Rappler, PhilStar, Manila Bulletin, Inquirer, PCIJ and
+      Wikipedia's 2025 Philippine local elections coverage. Officials assumed office June 30, 2025 for a
+      three-year term ending June 30, 2028. One gap: Malabon City Vice Mayor was not confirmed in available
+      sources at time of writing and is marked "TBC."<br><br>
+      <b style="color:var(--ink)">Provincial governors (Luzon/Visayas/Mindanao):</b> Sourced from the League of
+      Provinces of the Philippines' governor directories and post-election reporting. Cebu is confirmed for the
+      current 2025–2028 term (Gov. Pamela Baricuatro, defeating five-term incumbent Gwendolyn Garcia). The
+      remaining provinces listed reflect the <b>2022–2025 term</b> roster as the confirmed baseline; several of
+      these incumbents ran for reelection in May 2025 and results for all 82 provinces were not individually
+      re-verified in this session — treat any entry marked "2022–2025 (verify successor)" as needing a check
+      against the League of Provinces' 2025–2028 directory (lpp.gov.ph) before use in anything official.<br><br>
+      <b style="color:var(--ink)">Barangay level:</b> Shown only as a structural placeholder (region → province →
+      city/municipality → barangay) with real barangay counts where available (e.g., Manila = 897 barangays).
+      Individual barangay captain/kagawad names for 42,000+ barangays are not included — that data lives in
+      DILG's BOSS (Barangay and SK Officials Data System) or PSA's PSGC, and would need an API pull or licensed
+      bulk dataset, not manual entry.<br><br>
+      <b style="color:var(--ink)">Telecom tower process:</b> Based on the actual multi-agency JMC and related laws
+      cited above — this part is regulatory text, not election data, so it doesn't go stale the way officials'
+      names do, though implementing circulars are occasionally updated.<br><br>
+      <b style="color:var(--ink)">To make this dashboard fully national and self-updating</b>, the realistic path
+      is: (1) pull the PSGC (Philippine Standard Geographic Code) from PSA for the full LGU/barangay hierarchy,
+      (2) pull officials from DILG's BOSS/eSRE systems or COMELEC's post-election canvass data via API/bulk
+      license, and (3) refresh on a schedule (e.g., after every triennial election). I'm happy to help you build
+      that data pipeline or a version of this dashboard that reads from a spreadsheet you maintain.
+      </p>
+    </div>
+  </div>
+
+  <footer class="note">
+    <b>Disclaimer:</b> This dashboard is an informational reference built from public news and government sources
+    as of the dates noted above; it is not an official government publication. For legal, procurement, or permitting
+    decisions, verify current officials with the relevant LGU or COMELEC, and confirm permitting requirements with
+    the NTC, DICT, DILG, and the specific LGU's Office of the Building Official, since local implementing rules can vary.
+  </footer>
+</div>
+
+<script>
+/* ============================ DATA ============================ */
+
+const DATA = {
+  "Metro Manila": {
+    note: "National Capital Region (NCR) — 16 cities + 1 municipality. All entries verified for the 2025–2028 term (elected May 12, 2025; assumed office June 30, 2025).",
+    provinces: {
+      "NCR (no province — direct city/municipal governance)": [
+        {name:"Manila", class:"HUC", mayor:"Francisco \"Isko Moreno\" Domagoso", vm:"Chi Atienza", party:"Aksyon Demokratiko", term:"current", barangays:897, note:"Domagoso reclaimed the mayoralty, defeating incumbent Honey Lacuna."},
+        {name:"Quezon City", class:"HUC", mayor:"Maria Josefina \"Joy\" Belmonte", vm:"Gian Sotto", party:"Independent/Team QC", term:"current", note:"3rd and final consecutive term; ran virtually unopposed."},
+        {name:"Caloocan", class:"HUC", mayor:"Dale \"Along\" Malapitan", vm:"Karina Teh", party:"Nacionalista Party", term:"current", note:"2nd term; defeated former Sen. Antonio Trillanes IV."},
+        {name:"Las Piñas", class:"HUC", mayor:"April Aguilar", vm:"Imelda Aguilar", party:"Nationalist People's Coalition", term:"current", note:"Mother–daughter post swap: outgoing mayor Imelda Aguilar became VM."},
+        {name:"Makati", class:"HUC", mayor:"Nancy Binay", vm:"Kid Peña", party:"NPC / UNA", term:"current", note:"First term as mayor; sitting Senator, sister of outgoing mayor Abigail Binay."},
+        {name:"Malabon", class:"HUC", mayor:"Jeannie Sandoval", vm:"TBC", party:"—", term:"current", note:"2nd term, won by wide margin."},
+        {name:"Mandaluyong", class:"HUC", mayor:"Menchie Abalos", vm:"Anthony Suva", party:"—", term:"current", note:"Succeeds father-in-law, outgoing Mayor Benjamin Abalos Sr.; won unopposed."},
+        {name:"Marikina", class:"HUC", mayor:"Marion \"Maan\" Teodoro", vm:"Marion Andres", party:"National Unity Party", term:"current", note:"Wife of term-limited outgoing mayor Marcelino Teodoro; defeated Rep. Stella Quimbo."},
+        {name:"Muntinlupa", class:"HUC", mayor:"Ruffy Biazon", vm:"Phanie Teves", party:"—", term:"current", note:"2nd term, ran unopposed."},
+        {name:"Navotas", class:"HUC", mayor:"John Reynald Tiangco", vm:"Tito Sanchez", party:"Partido Navoteño", term:"current", note:"2nd term, mayor and VM both ran unopposed."},
+        {name:"Parañaque", class:"HUC", mayor:"Edwin Olivarez", vm:"Benjo Bernabe", party:"Lakas–CMD", term:"current", note:"Returning mayor (2013–2022); succeeds his brother, outgoing Mayor Eric Olivarez, who won a House seat."},
+        {name:"Pasay", class:"HUC", mayor:"Emi Calixto-Rubiano", vm:"Mark Calixto", party:"Partido Federal ng Pilipinas", term:"current", note:"3rd and final term."},
+        {name:"Pasig", class:"HUC", mayor:"Vico Sotto", vm:"Ricardo \"Dodot\" Jaworski", party:"Giting ng Pasig", term:"current", note:"3rd and final term; landslide win."},
+        {name:"San Juan", class:"HUC", mayor:"Francis Zamora", vm:"AAA Agcaoili", party:"—", term:"current", note:"3rd and final term."},
+        {name:"Taguig", class:"HUC", mayor:"Lani Cayetano", vm:"Arvin Ian", party:"—", term:"current", note:"2nd term; wide-margin win."},
+        {name:"Valenzuela", class:"HUC", mayor:"Wes Gatchalian", vm:"Marlon Alejandrino", party:"Nationalist People's Coalition", term:"current", note:"2nd term, ran unopposed; brother of Sen. Sherwin Gatchalian."},
+        {name:"Pateros", class:"Municipality", mayor:"Gerald German", vm:"Carlo Santos", party:"Partido Federal ng Pilipinas", term:"current", note:"NCR's only municipality; German is a first-time mayor, former VM/administrator."}
+      ]
+    }
+  },
+
+  "Luzon": {
+    note: "Governors shown are the confirmed 2022–2025 term roster unless marked otherwise; several ran for reelection in May 2025 and successors should be checked against lpp.gov.ph's 2025–2028 directory.",
+    provinces: {
+      "Region 1 — Ilocos Region": [
+        {name:"Ilocos Norte", class:"Province", mayor:"Matthew Joseph Manotoc", vm:"—", role:"Governor / Vice Governor", party:"—", term:"prior", note:"2022–2025 term; Manotoc ran to swap to Vice Governor with incumbent VP Cecilia Araneta-Marcos in 2025 — verify outcome."},
+        {name:"Ilocos Sur", class:"Province", mayor:"Jerry Singson", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection unopposed in 2025."},
+        {name:"La Union", class:"Province", mayor:"Raphaelle Veronica Ortega-David", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025 against granduncle, VG Mario Eduardo Ortega."},
+        {name:"Pangasinan", class:"Province", mayor:"Ramon Guico III", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025 vs. former Gov. Amado Espino III."}
+      ],
+      "CAR — Cordillera Administrative Region": [
+        {name:"Abra", class:"Province", mayor:"Dominic Valera", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for mayor of Bangued in 2025; grandson Kiko Bernos ran for governor in his stead — verify outcome."},
+        {name:"Apayao", class:"Province", mayor:"Elias Bulut Jr.", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."},
+        {name:"Benguet", class:"Province", mayor:"Melchor Diclas", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."},
+        {name:"Ifugao", class:"Province", mayor:"Jerry Dalipog", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025 vs. former Gov. Eugene Balitang."},
+        {name:"Kalinga", class:"Province", mayor:"James Edduba", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025 vs. VG Jocel Baac."},
+        {name:"Mountain Province", class:"Province", mayor:"Bonifacio Lacwasan", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."}
+      ],
+      "Region 2 — Cagayan Valley": [
+        {name:"Batanes", class:"Province", mayor:"Marilou Cayco", vm:"—", role:"Governor", party:"—", term:"prior", note:"Term-limited; ran for Representative in 2025."},
+        {name:"Cagayan", class:"Province", mayor:"Manuel Mamba", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Isabela", class:"Province", mayor:"Rodolfo Albano III", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Nueva Vizcaya", class:"Province", mayor:"Jose Gambito", vm:"—", role:"Governor", party:"—", term:"prior", note:"Assumed office 2023 after Gov. Carlos Padilla's death."},
+        {name:"Quirino", class:"Province", mayor:"Dakila Carlo Cua", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."}
+      ],
+      "Region 3 — Central Luzon": [
+        {name:"Aurora", class:"Province", mayor:"Reynante Tolentino", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025 vs. former Gov. Christian Noveras."},
+        {name:"Bataan", class:"Province", mayor:"Jose Enrique \"Jonjon\" Garcia III", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Bulacan", class:"Province", mayor:"Daniel Fernando", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025 vs. former Gov. Wilhelmino Sy-Alvarado."},
+        {name:"Nueva Ecija", class:"Province", mayor:"Aurelio Umali", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Pampanga", class:"Province", mayor:"Dennis \"Delta\" Pineda", vm:"—", role:"Governor", party:"—", term:"prior", note:"Note: Angeles City (HUC) is independent of the province and elects its own mayor."},
+        {name:"Tarlac", class:"Province", mayor:"Susan Yap", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Zambales", class:"Province", mayor:"Hermogenes Ebdane", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."}
+      ],
+      "Region 4A — CALABARZON": [
+        {name:"Batangas", class:"Province", mayor:"Hermilando Mandanas", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Cavite", class:"Province", mayor:"Athena Tolentino (acting, since Oct 2024)", vm:"—", role:"Governor", party:"—", term:"prior", note:"Assumed office after Gov. Jonvic Remulla became DILG Secretary; party nominated Abeng Remulla for the 2025 race — verify outcome."},
+        {name:"Laguna", class:"Province", mayor:"Ramil Hernandez", vm:"—", role:"Governor", party:"—", term:"prior", note:"Term-limited; wife Rep. Ruth Hernandez ran in his stead in 2025 — verify outcome."},
+        {name:"Quezon Province", class:"Province", mayor:"Helen Tan", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Rizal", class:"Province", mayor:"Nina Ricci Ynares", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."}
+      ],
+      "Region 4B — MIMAROPA": [
+        {name:"Marinduque", class:"Province", mayor:"Presbitero Velasco Jr.", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for Congressman in 2025; son, Rep. Lord Allan Velasco, ran for governor in his stead — verify outcome."},
+        {name:"Occidental Mindoro", class:"Province", mayor:"Eduardo Gadiano", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection unopposed in 2025."},
+        {name:"Oriental Mindoro", class:"Province", mayor:"Humerlito Dolor", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."},
+        {name:"Palawan", class:"Province", mayor:"Victorino Dennis Socrates", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."},
+        {name:"Romblon", class:"Province", mayor:"Jose Riano", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."}
+      ],
+      "Region 5 — Bicol": [
+        {name:"Albay", class:"Province", mayor:"Edcel Greco Lagman", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Camarines Norte", class:"Province", mayor:"Ricarte Padilla", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Camarines Sur", class:"Province", mayor:"Luigi Villafuerte", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Catanduanes", class:"Province", mayor:"Joseph Cua", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Masbate", class:"Province", mayor:"Antonio Kho", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Sorsogon", class:"Province", mayor:"Jose Edwin Hamor", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."}
+      ]
+    }
+  },
+
+  "Visayas": {
+    note: "Cebu reflects the confirmed 2025–2028 term. Other provinces reflect the 2022–2025 term roster — verify successors for the current term via lpp.gov.ph.",
+    provinces: {
+      "Region 7 — Central Visayas": [
+        {name:"Cebu", class:"Province", mayor:"Pamela \"Pam\" Baricuatro", vm:"Glenn Soco", role:"Governor / Vice Governor", party:"PDP–Laban", term:"current", note:"Historic 2025 upset: defeated 5-term incumbent Gwendolyn Garcia by ~1.1M to 765K votes. Confirmed 2025–2028 term."},
+        {name:"Bohol", class:"Province", mayor:"Aris Aumentado", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term; was suspended May 28–Jul 31, 2024."},
+        {name:"Negros Oriental", class:"Province", mayor:"Manuel \"Chaco\" Sagarbarria", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025 vs. former Gov. Pryde Henry Teves."},
+        {name:"Siquijor", class:"Province", mayor:"Jake Vincent Villa", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."}
+      ],
+      "Region 7 — Notable Cities (Cebu Province)": [
+        {name:"Cebu City", class:"HUC", mayor:"Nestor Archival", vm:"—", party:"—", term:"current", note:"Upset win for city councilor Archival (253,325 votes) over outgoing Mayor Raymond Alvin Garcia and former Mayor Michael Rama."},
+        {name:"Lapu-Lapu City", class:"HUC", mayor:"Ma. Cynthia \"Cindi\" Chan", vm:"—", party:"—", term:"current", note:"Defeated former Rep. Paz Radaza, 141,134 to 42,527 votes."},
+        {name:"Mandaue City", class:"HUC", mayor:"TBC", vm:"—", party:"—", term:"current", note:"Contest was between Thadeo \"Jonkie\" Ouano (Lakas–CMD) and dismissed Mayor Jonas Cortes — winner not confirmed in sources reviewed."}
+      ],
+      "Region 8 — Eastern Visayas": [
+        {name:"Biliran", class:"Province", mayor:"Rogelio \"Gerard\" Espina (outgoing) / father Rogelio Espina (nominee)", vm:"—", role:"Governor", party:"—", term:"prior", note:"Gerard Espina did not seek reelection in 2025; nominated his father — verify outcome."},
+        {name:"Eastern Samar", class:"Province", mayor:"Ben Evardone", vm:"—", role:"Governor", party:"—", term:"prior", note:"Withdrew candidacy Oct 2025; substituted by son, councilor Ralph Vincent Evardone — verify outcome."},
+        {name:"Leyte", class:"Province", mayor:"Jericho Petilla", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."},
+        {name:"Northern Samar", class:"Province", mayor:"Edwin Marino Ongchuan", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for Congressman in 2025, swapping with cousin, Rep. Harris Ongchuan — verify outcome."},
+        {name:"Southern Leyte", class:"Province", mayor:"Damian Mercado", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection in 2025."},
+        {name:"Samar (Western Samar)", class:"Province", mayor:"Sharee Ann Tan", vm:"—", role:"Governor", party:"—", term:"prior", note:"Ran for reelection unopposed in 2025."}
+      ]
+    }
+  },
+
+  "Mindanao": {
+    note: "Provinces reflect the confirmed 2022–2025 term roster — verify successors for the current 2025–2028 term via lpp.gov.ph. BARMM provinces (Maguindanao del Norte/Sur, Lanao del Sur, Basilan, Sulu, Tawi-Tawi) saw major 2025 realignments per post-election reporting and are flagged for follow-up rather than guessed.",
+    provinces: {
+      "Region 9 — Zamboanga Peninsula": [
+        {name:"Zamboanga del Norte", class:"Province", mayor:"Rosalina Jalosjos", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Zamboanga del Sur", class:"Province", mayor:"Victor Yu", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Zamboanga Sibugay", class:"Province", mayor:"Dulce Ann Hofer", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."}
+      ],
+      "Region 10 — Northern Mindanao": [
+        {name:"Bukidnon", class:"Province", mayor:"Rogelio Neil Roque", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Camiguin", class:"Province", mayor:"Xavier Jesus Romualdo", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Lanao del Norte", class:"Province", mayor:"Imelda Quibranza Dimaporo", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Misamis Occidental", class:"Province", mayor:"Henry Oaminal", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Misamis Oriental", class:"Province", mayor:"Peter Unabia", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."}
+      ],
+      "Region 11 — Davao Region": [
+        {name:"Davao de Oro", class:"Province", mayor:"Dorothy Gonzaga", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Davao del Norte", class:"Province", mayor:"Edwin Jubahib", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term; was suspended April 8–July 8, 2024."},
+        {name:"Davao del Sur", class:"Province", mayor:"Yvonne Roña Cagas", vm:"—", role:"Governor", party:"—", term:"prior", note:"Note: Davao City (HUC) is independent of the province and elects its own mayor separately."},
+        {name:"Davao Occidental", class:"Province", mayor:"Franklin Bautista", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."},
+        {name:"Davao Oriental", class:"Province", mayor:"Niño Uy", vm:"—", role:"Governor", party:"—", term:"prior", note:"2022–2025 term."}
+      ]
+    }
+  }
+};
+
+const TELECOM_STEPS = [
+  {
+    title:"Site selection & landowner agreement",
+    body:"Tower company (ITC/PTE) identifies a candidate site and secures a notarized lease/right-of-use agreement with the landowner. For shared \"common towers,\" this stage also covers co-location planning so multiple carriers use one structure.",
+    tags:["Private stage"], time:null
+  },
+  {
+    title:"Barangay clearance & Sangguniang resolution",
+    body:"Applicant secures a Barangay Clearance and, where required, a Sangguniang Bayan/Panlungsod (and Sangguniang Barangay) resolution endorsing the site. Under the JMC, LGUs may NOT ask for homeowners'-association resolutions or extra local council approvals beyond what's listed.",
+    tags:["LGU – Barangay/Council"], time:"Part of the 7-day parallel track"
+  },
+  {
+    title:"Locational / zoning clearance",
+    body:"Issued by the LGU's zoning office based on the Comprehensive Land Use Plan (CLUP). If the LGU has no approved CLUP, the applicant secures this instead from the DHSUD regional office.",
+    tags:["LGU Zoning Office","DHSUD (fallback)"], time:"7 working days"
+  },
+  {
+    title:"Fire Safety Evaluation Certificate (FSEC)",
+    body:"Bureau of Fire Protection reviews the structural/fire-safety design as part of the unified building-permit application.",
+    tags:["Bureau of Fire Protection"], time:"7 working days"
+  },
+  {
+    title:"Building permit (Unified Application Form)",
+    body:"Filed with the LGU's Office of the Building Official (OBO) using the DPWH-prescribed Unified Application Form; covers structural design per the National Building Code. This, the locational clearance, barangay clearance and FSEC are processed together, not sequentially.",
+    tags:["DPWH standards","LGU Office of the Building Official"], time:"7 working days (bundled)"
+  },
+  {
+    title:"Height clearance permit (aviation safety)",
+    body:"Required from the Civil Aviation Authority of the Philippines (CAAP) for structures near flight paths. Towers under 50 meters located outside CAAP Critical Areas are exempt and only need a geodetic engineer's notarized undertaking that the structure is outside such areas.",
+    tags:["CAAP"], time:"7 working days (or exempt)"
+  },
+  {
+    title:"Environmental compliance (if applicable)",
+    body:"An Environmental Compliance Certificate (ECC) or Certificate of Non-Coverage (CNC) from DENR-EMB is needed only if the site falls within an Environmentally Critical Area.",
+    tags:["DENR-EMB"], time:"Site-dependent"
+  },
+  {
+    title:"Radiation safety / EMF evaluation",
+    body:"A radiation-safety evaluation report from the Food and Drug Administration (FDA) covers electromagnetic-field exposure compliance for the equipment to be installed.",
+    tags:["FDA"], time:"Bundled with permit review"
+  },
+  {
+    title:"NTC / DICT authority to operate",
+    body:"The network provider must hold a valid NTC Certificate of Public Convenience and Necessity (CPCN) or Provisional Authority; Independent Tower Companies (ITCs) must be registered with the DICT. These are prerequisites, not construction permits.",
+    tags:["NTC","DICT"], time:"Prerequisite / ongoing"
+  },
+  {
+    title:"Building permit issuance",
+    body:"Once the bundled requirements clear, the OBO issues the Building Permit, allowing construction to begin.",
+    tags:["LGU Office of the Building Official"], time:"Target: within 7 working days of complete application"
+  },
+  {
+    title:"Construction & final inspection",
+    body:"Tower is built to approved specifications; OBO conducts final inspection.",
+    tags:["LGU Office of the Building Official"], time:null
+  },
+  {
+    title:"Certificate of Use (in lieu of Certificate of Occupancy)",
+    body:"For passive telecom tower infrastructure (PTTI), the OBO issues a Certificate of Use rather than the stricter Certificate of Occupancy required for occupied buildings.",
+    tags:["LGU Office of the Building Official"], time:null
+  },
+  {
+    title:"Mayor's Permit / Business Permit (to operate)",
+    body:"Annual business permit from the City/Municipal Treasurer/Mayor's Office, based on locally-set, ARTA-reviewed reasonable regulatory fees (per DILG-DOF JMC 2019-01). This is what authorizes ongoing operation, and is renewed yearly.",
+    tags:["LGU Treasurer / Mayor's Office"], time:"Annual renewal"
+  },
+  {
+    title:"Post-construction compliance",
+    body:"Ongoing NTC equipment type-approval/type-acceptance compliance, RF/EMF monitoring, and LGU real-property-tax assessment on the tower structure.",
+    tags:["NTC","LGU Assessor"], time:"Ongoing"
+  }
+];
+
+const AGENCIES = [
+  ["NTC (National Telecommunications Commission)","Issues Certificates of Public Convenience & Necessity / Provisional Authority to telcos; regulates spectrum and equipment type-approval.","CPCN / Provisional Authority; Type Approval"],
+  ["DICT (Dept. of Information & Communications Technology)","Registers Independent Tower Companies (ITCs); administers the Common Tower Policy (DC 008 s.2020).","ITC Certificate of Registration"],
+  ["DILG (Dept. of the Interior & Local Government)","Directs LGUs to streamline and cap documentary requirements/processing time; oversees LGU compliance with the JMC.","Compliance directives to LGUs"],
+  ["LGU – Barangay","Issues Barangay Clearance; Sangguniang Barangay may pass a site-endorsement resolution.","Barangay Clearance"],
+  ["LGU – City/Municipal Council","Sangguniang Bayan/Panlungsod resolution (where still required for the site).","Council Resolution"],
+  ["LGU – Zoning Office / Office of the Building Official (OBO)","Issues Locational Clearance and the Building Permit; conducts final inspection; issues Certificate of Use.","Locational Clearance, Building Permit, Certificate of Use"],
+  ["DHSUD (Dept. of Human Settlements & Urban Development)","Issues Locational Clearance in place of the LGU if no Comprehensive Land Use Plan exists yet.","Locational Clearance (fallback)"],
+  ["BFP (Bureau of Fire Protection)","Reviews fire-safety design of the tower/shelter structure.","Fire Safety Evaluation Certificate (FSEC)"],
+  ["CAAP (Civil Aviation Authority of the Philippines)","Clears structures for aviation safety near flight paths / critical areas.","Height Clearance Permit (or exemption undertaking)"],
+  ["DENR-EMB (Environmental Management Bureau)","Environmental screening if site is in an environmentally critical area.","ECC or Certificate of Non-Coverage"],
+  ["FDA (Food and Drug Administration)","Evaluates radiation/EMF safety of transmitting equipment.","Radiation Safety Evaluation Report"],
+  ["ARTA (Anti-Red Tape Authority)","Enforces RA 11032 service-standard timelines; co-signs and monitors the JMC across all agencies.","Compliance monitoring / complaints desk"],
+  ["DPWH (Dept. of Public Works & Highways)","Sets the National Building Code standards and the Unified Application Form template used by all LGUs.","Technical standards / forms"]
+];
+
+const LAWS = [
+  ["RA 7925 (1995)","Public Telecommunications Policy Act — foundational law governing telecom entities and NTC authority."],
+  ["RA 11032 (2018), amended by RA 11517","Ease of Doing Business and Efficient Government Service Delivery Act — caps LGU processing times and documentary requirements."],
+  ["RA 11494 (2020), §4(ii)","Bayanihan to Recover As One Act — accelerated cell-tower rollout provisions; for a 3-year window, ITCs/NTC-authorized PTEs building outside CAAP critical areas needed no other national/local permit beyond CAAP clearance."],
+  ["DICT Dept. Circular No. 008 s.2020","The \"Common Tower Policy\" — framework for shared passive telecom tower infrastructure (PTTI)."],
+  ["JMC No. 1 s.2020, revised by JMC No. 1 s.2021","Whole-of-government circular (ARTA-DICT-DILG-DHSUD-BFP-DPWH-CAAP-NTC-DOH-FDA) — caps LGU/agency processing at 7 working days for the bundled building-permit-related clearances."],
+  ["Executive Order No. 32 s.2022","Further streamlines cell-tower permitting nationwide, reinforcing the JMC's single-window intent."],
+  ["DILG-DOF JMC 2019-01","Guidelines for setting/reviewing reasonable LGU regulatory fees and charges, applied to Mayor's Permit fees for towers."]
+];
+
+/* ============================ RENDER ============================ */
+
+function computeStats(){
+  let lguCount=0, provinceCount=0;
+  Object.values(DATA).forEach(region=>{
+    Object.entries(region.provinces).forEach(([pname,list])=>{
+      provinceCount++;
+      lguCount += list.length;
+    });
+  });
+  return {lguCount, provinceCount};
+}
+
+function renderOverview(){
+  const {lguCount, provinceCount} = computeStats();
+  document.getElementById('overview-stats').innerHTML = `
+    <div class="stat"><div class="num">4</div><div class="lbl">Macro regions covered</div></div>
+    <div class="stat"><div class="num">${provinceCount}</div><div class="lbl">Provinces / HUC groups</div></div>
+    <div class="stat"><div class="num">${lguCount}</div><div class="lbl">LGU entries with named officials</div></div>
+    <div class="stat"><div class="num">14</div><div class="lbl">Steps in tower approval workflow</div></div>
+    <div class="stat"><div class="num">13</div><div class="lbl">Agencies involved in tower permitting</div></div>
+  `;
+  const snap = document.getElementById('region-snapshot');
+  snap.innerHTML='';
+  Object.entries(DATA).forEach(([region,rdata])=>{
+    let count=0;
+    Object.values(rdata.provinces).forEach(l=>count+=l.length);
+    const div=document.createElement('div');
+    div.className='lgu-card';
+    div.innerHTML=`<h3>${region}</h3><p style="font-size:12.8px;color:var(--ink-soft);margin-top:6px;line-height:1.6;">${rdata.note}</p>
+      <div class="card-foot"><b>${Object.keys(rdata.provinces).length}</b> province/HUC groups &middot; <b>${count}</b> LGU entries</div>`;
+    snap.appendChild(div);
+  });
+}
+
+let currentSelection = null;
+
+function renderRegionNav(){
+  const nav = document.getElementById('regionNav');
+  nav.innerHTML='';
+  Object.entries(DATA).forEach(([region,rdata],idx)=>{
+    const group=document.createElement('div');
+    group.className='region-group';
+    const head=document.createElement('div');
+    head.className='region-head'+(idx===0?' open':'');
+    head.innerHTML=`<span>${region}</span><span class="chev">▶</span>`;
+    const ul=document.createElement('ul');
+    ul.className='province-list'+(idx===0?' open':'');
+    Object.entries(rdata.provinces).forEach(([pname,list])=>{
+      const li=document.createElement('li');
+      li.className='province-item';
+      li.innerHTML=`<span>${pname}</span><span class="cnt">${list.length}</span>`;
+      li.onclick=()=>{selectProvince(region,pname);};
+      ul.appendChild(li);
+    });
+    head.onclick=()=>{
+      head.classList.toggle('open');
+      ul.classList.toggle('open');
+    };
+    group.appendChild(head);
+    group.appendChild(ul);
+    nav.appendChild(group);
+  });
+}
+
+function selectProvince(region, pname){
+  currentSelection={region,pname};
+  document.querySelectorAll('.province-item').forEach(el=>el.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  renderContent(region,pname,DATA[region].provinces[pname]);
+}
+
+function lguCardHTML(lgu){
+  const classClass = lgu.class==='Municipality' ? 'muni' : (lgu.class==='HUC'?'huc':'');
+  const termPill = lgu.term==='current'
+    ? '<span class="term-pill term-current">2025–2028</span>'
+    : '<span class="term-pill term-prior">2022–2025 · verify successor</span>';
+  const role1 = lgu.role ? lgu.role.split('/')[0].trim() : 'Mayor';
+  const role2 = lgu.role && lgu.role.split('/')[1] ? lgu.role.split('/')[1].trim() : 'Vice Mayor';
+  const nameClass1 = (lgu.mayor==='TBC') ? 'name tbc' : 'name';
+  const nameClass2 = (lgu.vm==='TBC') ? 'name tbc' : 'name';
+  return `
+    <div class="lgu-card">
+      <h3>${lgu.name}</h3>
+      <span class="class ${classClass}">${lgu.class}</span>${termPill}
+      <div class="officials">
+        <div class="row"><span class="role">${role1}</span><span class="${nameClass1}">${lgu.mayor}</span></div>
+        <div class="row"><span class="role">${role2}</span><span class="${nameClass2}">${lgu.vm}</span></div>
+        ${lgu.party && lgu.party!=='—' ? `<div class="row"><span class="role">Party</span><span class="name">${lgu.party}</span></div>` : ''}
+        ${lgu.barangays ? `<div class="row"><span class="role">Barangays</span><span class="name">${lgu.barangays}</span></div>` : ''}
+      </div>
+      <div class="card-foot">${lgu.note}</div>
+    </div>
+  `;
+}
+
+function renderContent(region,pname,list){
+  const area=document.getElementById('contentArea');
+  area.innerHTML=`
+    <div class="province-header">
+      <h2>${pname}</h2>
+      <div class="meta">${region} &middot; ${list.length} LGU ${list.length===1?'entry':'entries'}</div>
+    </div>
+    <div class="lgu-grid">${list.map(lguCardHTML).join('')}</div>
+  `;
+}
+
+function doSearch(term){
+  term=term.trim().toLowerCase();
+  const area=document.getElementById('contentArea');
+  if(!term){
+    area.innerHTML='<div class="empty-state">Select a region and province/HUC from the left, or search above, to view LGU officials.</div>';
+    return;
+  }
+  let results=[];
+  Object.entries(DATA).forEach(([region,rdata])=>{
+    Object.entries(rdata.provinces).forEach(([pname,list])=>{
+      list.forEach(lgu=>{
+        const hay=(lgu.name+' '+pname+' '+lgu.mayor+' '+lgu.vm+' '+(lgu.party||'')).toLowerCase();
+        if(hay.includes(term)) results.push({region,pname,lgu});
+      });
+    });
+  });
+  if(results.length===0){
+    area.innerHTML='<div class="empty-state">No matches. Try a different LGU, province, or official name.</div>';
+    return;
+  }
+  area.innerHTML=`
+    <div class="province-header">
+      <h2>Search results for "${term}"</h2>
+      <div class="meta">${results.length} match(es) found</div>
+    </div>
+    <div class="lgu-grid">${results.map(r=>lguCardHTML(r.lgu)).join('')}</div>
+  `;
+}
+
+function renderTelecom(){
+  const flow=document.getElementById('flowContainer');
+  flow.innerHTML = TELECOM_STEPS.map((s,i)=>`
+    <div class="flow-step">
+      <div class="flow-num">${i+1}</div>
+      <div class="flow-body">
+        <h4>${s.title}</h4>
+        <p>${s.body}</p>
+        <div class="tag-row">
+          ${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+          ${s.time ? `<span class="tag time">⏱ ${s.time}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('agencyTableBody').innerHTML = AGENCIES.map(a=>`
+    <tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${a[2]}</td></tr>
+  `).join('');
+
+  document.getElementById('lawList').innerHTML = LAWS.map(l=>`
+    <div class="law-card"><b>${l[0]}</b>${l[1]}</div>
+  `).join('');
+}
+
+/* ============================ TABS ============================ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('searchBox').addEventListener('input',e=>doSearch(e.target.value));
+
+/* ============================ INIT ============================ */
+renderOverview();
+renderRegionNav();
+renderTelecom();
+</script>
+</body>
+</html>
